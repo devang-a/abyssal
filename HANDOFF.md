@@ -1,6 +1,6 @@
 # Abyssal — Contributor & Agent Handoff
 
-Practical architecture, design-system, and workflow reference for resuming work on **Abyssal** (`/Users/devangagarwal/Developer/abyssal`).
+Practical architecture, design-system, and workflow reference for resuming work on **Abyssal**.
 
 ---
 
@@ -64,8 +64,8 @@ abyssal/
 - **Battery & Thermal Hygiene:**
   - `renderer` uses `powerPreference: 'low-power'` and caps DPR at `MAX_PIXEL_RATIO = 2`.
   - `document` `visibilitychange` listener stops the `requestAnimationFrame` loop whenever `document.hidden` is true, and resumes only when visible.
-  - Switching to the `speed` view halts continuous animation (rendering one static frame) so WebGL work never competes with network measurements.
-  - Respects `prefers-reduced-motion: reduce` and handles `webglcontextlost` gracefully.
+  - Switching to the `speed` or `calendar` view halts continuous animation (rendering one static frame) so WebGL work never burns idle GPU or competes with network measurements.
+  - Respects `prefers-reduced-motion: reduce` and handles both `webglcontextlost` and `webglcontextrestored` gracefully.
 
 ### Tauri v2 Shell & Security (`src-tauri/tauri.conf.json`)
 
