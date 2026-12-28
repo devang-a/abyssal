@@ -72,6 +72,14 @@
     return div.innerHTML;
   }
 
+  function formatShortDate(iso) {
+    if (!iso) return '';
+    const dt = parseISO(iso);
+    if (Number.isNaN(dt.getTime())) return iso;
+    const mon = dt.toLocaleDateString([], { month: 'short' });
+    return `${dt.getDate()} ${mon}`;
+  }
+
   function formatDayHeading(iso) {
     const dt = parseISO(iso);
     const dow = dt.toLocaleDateString([], { weekday: 'short' });
@@ -432,7 +440,9 @@
     });
     const tIso = todayISO();
     const nowHr = nowDecimalHour();
-    const pxHr = 36;
+    const pxHr = 42;
+    const topPad = 10;
+    const totalH = DAY_SPAN * pxHr + topPad + 14;
 
     const head = `<div class="week-dow-row"><span></span>${weekDates.map((iso) => {
       const info = formatDayHeading(iso);
@@ -441,8 +451,11 @@
     }).join('')}</div>`;
 
     let axis = '';
-    for (let h = 9; h <= 21; h += 2) {
-      axis += `<span class="week-axis-lbl" style="top:${(h - DAY_START_HR) * pxHr}px">${String(h).padStart(2, '0')}:00</span>`;
+    let gridLines = '';
+    for (let h = 8; h <= 22; h += 2) {
+      const y = topPad + (h - DAY_START_HR) * pxHr;
+      axis += `<span class="week-axis-lbl" style="top:${y}px">${String(h).padStart(2, '0')}:00</span>`;
+      gridLines += `<span class="week-grid-line" style="top:${y}px" aria-hidden="true"></span>`;
     }
 
     const cols = weekDates.map((iso) => {
@@ -450,9 +463,10 @@
       const isToday = iso === tIso;
       const evs = timed.map(({ task, startHr, durMins, durHr }) => {
         const clampedStart = Math.max(DAY_START_HR, Math.min(DAY_END_HR - 0.5, startHr));
-        const clampedDur = Math.max(0.55, Math.min(DAY_END_HR - clampedStart, durHr));
-        const top = (clampedStart - DAY_START_HR) * pxHr + 2;
+        const clampedDur = Math.max(0.5, Math.min(DAY_END_HR - clampedStart, durHr));
+        const top = topPad + (clampedStart - DAY_START_HR) * pxHr + 2;
         const h = Math.max(clampedDur * pxHr - 4, 24);
+        const isCompact = h < 30;
         const isLive = !task.completed && isToday && nowHr >= startHr && nowHr <= startHr + durHr;
         const effPrio = window.AbyssalTasks && window.AbyssalTasks.getEffectivePriority
           ? window.AbyssalTasks.getEffectivePriority(task)
@@ -463,16 +477,17 @@
           isLive ? 'is-inprogress' : '',
           !task.completed && effPrio === 'very-high' ? 'is-very-high' : '',
           !task.completed && effPrio === 'high' ? 'is-high' : '',
+          isCompact ? 'is-compact' : '',
         ].filter(Boolean).join(' ');
         return `<button type="button" class="${cls}" style="top:${top}px;height:${h}px" data-tl-task="${esc(task.id)}"><strong>${task.completed ? '✓ ' : ''}${esc(task.title)}</strong><span>${fmtHour(startHr)} · ${fmtDur(durMins)}</span></button>`;
       }).join('');
       const nowLine = isToday && nowHr >= 7.5 && nowHr <= 23.5
-        ? `<div class="week-now-line" style="top:${(Math.max(DAY_START_HR, Math.min(DAY_END_HR, nowHr)) - DAY_START_HR) * pxHr}px"></div>`
+        ? `<div class="week-now-line" style="top:${topPad + (Math.max(DAY_START_HR, Math.min(DAY_END_HR, nowHr)) - DAY_START_HR) * pxHr}px"></div>`
         : '';
-      return `<div class="week-col ${iso === state.selectedDate ? 'is-selected' : ''}">${evs}${nowLine}</div>`;
+      return `<div class="week-col ${iso === state.selectedDate ? 'is-selected' : ''}" style="height:${totalH}px">${gridLines}${evs}${nowLine}</div>`;
     }).join('');
 
-    return `<div class="week-grid-shell">${head}<div class="week-body"><div class="week-axis">${axis}</div>${cols}</div></div>`;
+    return `<div class="week-grid-shell">${head}<div class="week-body"><div class="week-axis" style="height:${totalH}px">${axis}</div>${cols}</div></div>`;
   }
 
   function renderCalendarView(preserveScroll = true) {
@@ -561,7 +576,7 @@
                   <span class="drag-dots" aria-hidden="true">⋮⋮</span>
                   <span class="unsched-body">
                     <span class="unsched-title">${esc(t.title)}</span>
-                    <span class="unsched-meta">${fmtDur(Number(t.durationMins) || 60)}${uLabel ? ` · ${esc(uLabel)}` : ''}${t.dueDate ? ` · ${t.dueDate}` : ''}</span>
+                    <span class="unsched-meta">${fmtDur(Number(t.durationMins) || 60)}${uLabel ? ` · ${esc(uLabel)}` : ''}${t.dueDate ? ` · ${esc(formatShortDate(t.dueDate))}` : ''}</span>
                   </span>
                   <span class="unsched-plus" aria-hidden="true">+</span>
                 </button>

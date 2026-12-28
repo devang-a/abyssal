@@ -114,7 +114,7 @@
         {
           id: cryptoId(),
           title: 'Check evening internet speed stability',
-          note: 'Open Network Speed from the corner menu',
+          note: 'Open Speed from the top bar',
           priority: 'low',
           dueDate: formatDateISO(nextWeek),
           dueTime: '',

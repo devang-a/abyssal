@@ -539,11 +539,16 @@ html.is-macos-tauri .top-bar {
   margin-bottom: 8px;
 }
 
-.dc-left,
+.dc-left {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
 .dc-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .dc-date {
@@ -551,13 +556,13 @@ html.is-macos-tauri .top-bar {
   font-weight: 500;
   color: var(--ink-primary);
   font-variant-numeric: tabular-nums;
-  min-width: 82px;
+  padding: 0 2px;
   text-align: center;
 }
 
 .dc-mini-btn {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   display: inline-grid;
   place-items: center;
   border-radius: 6px;
@@ -573,6 +578,7 @@ html.is-macos-tauri .top-bar {
 }
 
 .dc-today-chip {
+  margin-left: 5px;
   padding: 2px 8px;
   border-radius: 999px;
   border: 1px solid var(--abyss-hairline-strong);
@@ -599,7 +605,7 @@ html.is-macos-tauri .top-bar {
 .dc-open-btn {
   font-size: 12.5px;
   color: var(--biolum);
-  padding: 2px 4px;
+  padding: 2px 0 2px 4px;
   transition: opacity 0.14s ease;
 }
 
@@ -927,10 +933,12 @@ html.is-macos-tauri .top-bar {
 }
 
 .task-item {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 13px 6px;
+  padding: 13px 8px;
+  margin: 0 -8px;
   border-bottom: 1px solid rgba(168, 212, 240, 0.09);
   border-radius: 6px;
   transition: background 140ms ease;
@@ -1021,6 +1029,7 @@ html.is-macos-tauri .top-bar {
   flex-shrink: 0;
   margin-top: 2px;
   font-size: 12.5px;
+  transition: opacity 0.14s ease;
 }
 
 .task-prio {
@@ -1074,22 +1083,43 @@ html.is-macos-tauri .top-bar {
 }
 
 .task-actions {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.14s ease;
 }
 
 .task-item:hover .task-actions,
 .task-item:focus-within .task-actions {
   opacity: 1;
+  pointer-events: auto;
+}
+
+.task-item:hover .task-meta,
+.task-item:focus-within .task-meta {
+  opacity: 0;
+  pointer-events: none;
 }
 
 @media (hover: none) {
   .task-actions {
+    position: static;
+    transform: none;
+    opacity: 0.72;
+    pointer-events: auto;
+  }
+
+  .task-item:hover .task-meta,
+  .task-item:focus-within .task-meta {
     opacity: 1;
+    pointer-events: auto;
   }
 }
 
@@ -1191,19 +1221,22 @@ html.is-macos-tauri .top-bar {
 .mini-cal-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
+  column-gap: 2px;
+  row-gap: 6px;
   text-align: center;
 }
 
 .mini-dow {
   font-size: 11px;
   color: var(--ink-muted);
-  padding: 4px 0;
+  padding: 2px 0;
 }
 
 .mini-day {
   position: relative;
-  height: 30px;
+  width: 28px;
+  height: 28px;
+  margin: 0 auto;
   border-radius: 50%;
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
@@ -1237,7 +1270,7 @@ html.is-macos-tauri .top-bar {
 .mini-day.has-dot::after {
   content: '';
   position: absolute;
-  bottom: 3px;
+  bottom: -4px;
   left: 50%;
   transform: translateX(-50%);
   width: 3px;
@@ -1247,7 +1280,8 @@ html.is-macos-tauri .top-bar {
 }
 
 .mini-day.is-selected.has-dot::after {
-  background: var(--biolum-ink);
+  bottom: -5px;
+  background: var(--biolum);
 }
 
 .cal-section-head {
@@ -1342,6 +1376,16 @@ html.is-macos-tauri .top-bar {
   color: var(--ink-primary);
 }
 
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.14s ease;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 0.88;
+}
+
 .field-input--compact {
   padding: 6px 2px;
   font-size: 13px;
@@ -1380,9 +1424,9 @@ html.is-macos-tauri .top-bar {
 .unsched-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   width: 100%;
-  padding: 7px 6px;
+  padding: 7px 4px 7px 0;
   border-radius: 6px;
   text-align: left;
   transition: background 0.14s ease;
@@ -1393,10 +1437,19 @@ html.is-macos-tauri .top-bar {
 }
 
 .drag-dots {
-  font-size: 11px;
+  font-size: 10.5px;
+  line-height: 1;
+  width: 10px;
   color: var(--ink-muted);
-  letter-spacing: -1px;
+  opacity: 0.38;
+  letter-spacing: -1.5px;
   flex-shrink: 0;
+  transition: opacity 0.14s ease, color 0.14s ease;
+}
+
+.unsched-item:hover .drag-dots {
+  opacity: 0.85;
+  color: var(--ink-secondary);
 }
 
 .unsched-body {
@@ -1458,7 +1511,7 @@ html.is-macos-tauri .top-bar {
 .cal-head-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -1522,6 +1575,8 @@ html.is-macos-tauri .top-bar {
   overflow-y: auto;
   overflow-x: hidden;
   position: relative;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0px, #000 14px, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0px, #000 14px, #000 100%);
 }
 
 .depth-track {
@@ -1880,7 +1935,8 @@ html.is-macos-tauri .top-bar {
 .week-body {
   display: grid;
   grid-template-columns: 44px repeat(7, 1fr);
-  height: 548px;
+  height: calc(100vh - 208px);
+  min-height: 420px;
   overflow-y: auto;
   position: relative;
 }
@@ -1893,6 +1949,7 @@ html.is-macos-tauri .top-bar {
 .week-axis-lbl {
   position: absolute;
   left: 0;
+  transform: translateY(-50%);
   font-size: 10.5px;
   font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
@@ -1912,17 +1969,29 @@ html.is-macos-tauri .top-bar {
   background: rgba(168, 212, 240, 0.025);
 }
 
+.week-grid-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(168, 212, 240, 0.08);
+  pointer-events: none;
+  z-index: 0;
+}
+
 .week-event {
   position: absolute;
   left: 3px;
   right: 3px;
+  z-index: 2;
   background: rgba(10, 28, 54, 0.78);
   border-left: 2px solid var(--prio-med);
   border-radius: 4px;
-  padding: 3px 5px;
+  padding: 3px 6px;
   text-align: left;
   display: flex;
   flex-direction: column;
+  gap: 1px;
   overflow: hidden;
   transition: background 0.14s ease;
 }
@@ -1934,6 +2003,8 @@ html.is-macos-tauri .top-bar {
 .week-event strong {
   font-size: 11px;
   font-weight: 500;
+  line-height: 1.2;
+  flex-shrink: 0;
   color: var(--ink-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -1942,8 +2013,19 @@ html.is-macos-tauri .top-bar {
 
 .week-event span {
   font-size: 10px;
+  line-height: 1.2;
+  flex-shrink: 0;
   color: var(--ink-secondary);
   font-variant-numeric: tabular-nums;
+}
+
+.week-event.is-compact {
+  justify-content: center;
+  padding: 2px 6px;
+}
+
+.week-event.is-compact span {
+  display: none;
 }
 
 .week-event.is-high {
@@ -1962,6 +2044,7 @@ html.is-macos-tauri .top-bar {
   position: absolute;
   left: 0;
   right: 0;
+  z-index: 3;
   height: 1.5px;
   background: var(--biolum);
   pointer-events: none;
@@ -2052,6 +2135,8 @@ html.is-macos-tauri .top-bar {
   height: 304px;
   display: grid;
   place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(2, 8, 20, 0.44) 0%, rgba(2, 8, 20, 0.16) 46%, transparent 72%);
 }
 
 .chrono-ring {
@@ -2282,6 +2367,24 @@ html.is-macos-tauri .top-bar {
   cursor: default;
 }
 
+#chronoResetBtn {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  padding: 9px 14px;
+}
+
+#chronoResetBtn:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--abyss-hover);
+  color: var(--ink-primary);
+}
+
+#chronoResetBtn:disabled {
+  opacity: 0.45;
+  color: var(--ink-secondary);
+}
+
 /* Stopwatch Laps */
 .laps-panel {
   width: min(100%, 340px);
@@ -2443,7 +2546,7 @@ html.is-macos-tauri .top-bar {
 
 .speed-action-hint {
   font-size: 12.5px;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
 }
 
 .speed-error {
@@ -2656,13 +2759,22 @@ html.is-macos-tauri .top-bar {
 .cal-tp-cols {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 0;
 }
 
 .cal-tp-col-wrap {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.cal-tp-col-wrap:first-child {
+  padding-right: 8px;
+  border-right: 1px solid var(--abyss-hairline);
+}
+
+.cal-tp-col-wrap:last-child {
+  padding-left: 8px;
 }
 
 .cal-tp-col-lbl {
@@ -2677,10 +2789,7 @@ html.is-macos-tauri .top-bar {
   overflow-x: hidden;
   display: grid;
   gap: 2px;
-  padding: 3px;
-  border-radius: 8px;
-  border: 1px solid var(--abyss-hairline);
-  background: rgba(2, 8, 20, 0.42);
+  padding: 2px 0;
 }
 
 .cal-tp-opt {
@@ -2787,6 +2896,23 @@ html.is-macos-tauri .top-bar {
     height: 460px;
     min-height: 360px;
   }
+
+  .week-body {
+    height: 440px;
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 680px) {
+  body[data-view="tasks"] .ocean-3d-canvas {
+    opacity: 0.48;
+  }
+
+  body[data-view="tasks"] .ocean-vignette {
+    background:
+      linear-gradient(180deg, rgba(2, 8, 20, 0.54) 0%, rgba(2, 8, 20, 0.52) 60%, rgba(2, 8, 20, 0.44) 100%),
+      radial-gradient(ellipse 90% 88% at 50% 48%, transparent 52%, rgba(2, 8, 20, 0.40) 100%);
+  }
 }
 
 @media (max-width: 600px) {
@@ -2858,13 +2984,48 @@ html.is-macos-tauri .top-bar {
 
   .task-item {
     flex-wrap: wrap;
-    padding: 11px 4px;
+    align-items: center;
+    row-gap: 4px;
+    column-gap: 12px;
+    margin: 0;
+    padding: 11px 0;
+  }
+
+  .task-check {
+    align-self: flex-start;
+  }
+
+  .task-body {
+    flex: 1 1 calc(100% - 36px);
+    min-width: 0;
   }
 
   .task-meta {
-    width: 100%;
+    flex: 0 1 auto;
+    width: auto;
     padding-left: 30px;
-    margin-top: 2px;
+    margin-top: 0;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .task-item:hover .task-meta,
+  .task-item:focus-within .task-meta {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .task-actions {
+    position: static;
+    transform: none;
+    margin-left: auto;
+    opacity: 0.6;
+    pointer-events: auto;
+  }
+
+  .task-item:hover .task-actions,
+  .task-item:focus-within .task-actions {
+    opacity: 1;
   }
 
   .chrono-ring-wrap {
