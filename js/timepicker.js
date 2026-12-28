@@ -64,11 +64,15 @@
     const input = document.getElementById(activeInputId);
     const val = input ? (input.value || '').trim() : '';
     const { h, m } = parseParts(val);
+    const prevHourCol = popover.querySelector('#tpHourCol');
+    const prevMinCol = popover.querySelector('#tpMinCol');
+    const prevH = prevHourCol ? prevHourCol.scrollTop : null;
+    const prevM = prevMinCol ? prevMinCol.scrollTop : null;
 
     popover.innerHTML = `
       <div class="cal-tp-head">
         <span class="cal-tp-title">Select time</span>
-        <span class="cal-tp-readout">${val || '--:--'}</span>
+        <span class="cal-tp-readout"></span>
       </div>
       <div class="cal-tp-cols">
         <div class="cal-tp-col-wrap">
@@ -90,13 +94,19 @@
       </div>
     `;
 
+    const readoutEl = popover.querySelector('.cal-tp-readout');
+    if (readoutEl) readoutEl.textContent = val || '--:--';
+
+    const hCol = popover.querySelector('#tpHourCol');
+    const mCol = popover.querySelector('#tpMinCol');
     if (scrollSelected) {
-      const hCol = popover.querySelector('#tpHourCol');
-      const mCol = popover.querySelector('#tpMinCol');
       const hSel = hCol && (hCol.querySelector('.is-selected') || hCol.querySelector('[data-tp-hour="09"]'));
       const mSel = mCol && mCol.querySelector('.is-selected');
       if (hSel && hCol) hCol.scrollTop = Math.max(0, hSel.offsetTop - hCol.clientHeight / 2 + hSel.offsetHeight / 2);
       if (mSel && mCol) mCol.scrollTop = Math.max(0, mSel.offsetTop - mCol.clientHeight / 2 + mSel.offsetHeight / 2);
+    } else {
+      if (hCol && typeof prevH === 'number') hCol.scrollTop = prevH;
+      if (mCol && typeof prevM === 'number') mCol.scrollTop = prevM;
     }
   }
 

@@ -67,9 +67,12 @@
   }
 
   function esc(str) {
-    const div = document.createElement('div');
-    div.textContent = str == null ? '' : String(str);
-    return div.innerHTML;
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function formatShortDate(iso) {
@@ -490,14 +493,32 @@
     return `<div class="week-grid-shell">${head}<div class="week-body"><div class="week-axis" style="height:${totalH}px">${axis}</div>${cols}</div></div>`;
   }
 
+  function isCalendarInteractive() {
+    if (state.dragTaskId) return true;
+    if (window.AbyssalTimePicker && window.AbyssalTimePicker.isOpen()) return true;
+    const editBackdrop = document.getElementById('editModalBackdrop');
+    if (editBackdrop && (!editBackdrop.hidden || editBackdrop.classList.contains('is-open'))) {
+      return true;
+    }
+    const quickForm = viewEl && viewEl.querySelector('#calQuickForm');
+    if (quickForm && document.activeElement && quickForm.contains(document.activeElement)) {
+      return true;
+    }
+    return false;
+  }
+
   function renderCalendarView(preserveScroll = true) {
     if (!viewEl) return;
-    if (window.AbyssalTimePicker) window.AbyssalTimePicker.close();
+    const openTpTrigger = document.querySelector('.tp-trigger.is-open');
+    if (window.AbyssalTimePicker && openTpTrigger && viewEl.contains(openTpTrigger)) {
+      window.AbyssalTimePicker.close();
+    }
     const prevScroller = viewEl.querySelector('#calTimelineScroll');
     const prevScrollTop = prevScroller ? prevScroller.scrollTop : null;
     const prevTitleEl = viewEl.querySelector('#calQuickTitle');
     const prevDraft = prevTitleEl ? prevTitleEl.value : '';
     const prevTime = state.prefillTime || (viewEl.querySelector('#calQuickTime')?.value || '');
+    const prevDur = viewEl.querySelector('#calQuickDur')?.value || '60';
     const monthName = new Date(state.calYear, state.calMonth, 1).toLocaleDateString([], { month: 'long', year: 'numeric' });
     const info = formatDayHeading(state.selectedDate);
     const isToday = state.selectedDate === todayISO();
@@ -606,6 +627,11 @@
 
     state.prefillTime = '';
 
+    const nextDurEl = viewEl.querySelector('#calQuickDur');
+    if (nextDurEl && Array.from(nextDurEl.options).some((opt) => opt.value === prevDur)) {
+      nextDurEl.value = prevDur;
+    }
+
     if (preserveScroll && prevScrollTop !== null) {
       const nextScroller = viewEl.querySelector('#calTimelineScroll');
       if (nextScroller) nextScroller.scrollTop = prevScrollTop;
@@ -613,9 +639,11 @@
   }
 
   function renderAll(options) {
+    const isPeriodic = Boolean(options && options.periodic);
     const autoScroll = Boolean(options && options.autoScroll);
     renderDayCurrent();
     if (viewEl && !viewEl.hidden) {
+      if (isPeriodic && isCalendarInteractive()) return;
       renderCalendarView(!autoScroll);
       if (autoScroll && state.calMode === 'day') {
         requestAnimationFrame(() => scrollTimelineSmart(Boolean(options && options.smooth)));
@@ -821,7 +849,9 @@
   }
 
   if (window.AbyssalTasks && window.AbyssalTasks.subscribe) {
-    window.AbyssalTasks.subscribe(() => renderAll());
+    window.AbyssalTasks.subscribe((_tasks, meta) => {
+      renderAll(meta && meta.periodic ? { periodic: true } : undefined);
+    });
   }
 
   window.AbyssalCalendar = {
@@ -837,14 +867,13 @@
       syncMonthToSelected();
       renderAll({ autoScroll: true, smooth: true });
     },
-    renderAll() {
-      renderAll();
+    renderAll(options) {
+      renderAll(options);
     },
   };
 
   renderAll();
   setInterval(() => {
-    if (window.AbyssalTimePicker && window.AbyssalTimePicker.isOpen()) return;
-    renderAll();
+    renderAll({ periodic: true });
   }, 30_000);
 })();

@@ -799,6 +799,12 @@
   addFanCoral(1, 6.15, 0.84, 1.4);
 
   let activeView = document.body.dataset.view || 'tasks';
+  const isStaticView = (view) => view === 'speed' || view === 'calendar';
+  function renderStaticFrame() {
+    if (api.active && !document.hidden) {
+      renderer.render(scene, camera);
+    }
+  }
   taskLayer.visible = activeView === 'tasks';
   timerLayer.visible = activeView === 'timer';
   // Hide crude procedural green kelp/fan-coral placeholders until chosen reef artwork is added.
@@ -963,8 +969,8 @@
       whaleLayout.baseY = compact ? -3.65 : 0.1;
       updateWhaleFrustum();
     }
-    if (activeView === 'speed' && !document.hidden && api.active) {
-      renderer.render(scene, camera);
+    if (isStaticView(activeView)) {
+      renderStaticFrame();
     }
   }
   resize();
@@ -987,7 +993,7 @@
 
   function render(now) {
     frameId = 0;
-    if (document.hidden || !api.active || activeView === 'speed') return;
+    if (document.hidden || !api.active || isStaticView(activeView)) return;
     const targetInterval = prefersReducedMotion ? REDUCED_FRAME_INTERVAL : FRAME_INTERVAL;
     if (lastRenderAt && now - lastRenderAt < targetInterval) {
       frameId = requestAnimationFrame(render);
@@ -1270,7 +1276,7 @@
   }
 
   function start() {
-    if (!frameId && !document.hidden && api.active && activeView !== 'speed') {
+    if (!frameId && !document.hidden && api.active && !isStaticView(activeView)) {
       lastTime = 0;
       lastRenderAt = 0;
       frameId = requestAnimationFrame(render);
@@ -1279,22 +1285,26 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       stop();
-    } else if (activeView === 'speed') {
-      if (api.active) renderer.render(scene, camera);
+    } else if (isStaticView(activeView)) {
+      renderStaticFrame();
     } else {
       start();
     }
   });
-  start();
+  if (isStaticView(activeView)) {
+    renderStaticFrame();
+  } else {
+    start();
+  }
 
   api.setView = (view) => {
     activeView = view;
     taskLayer.visible = view === 'tasks';
     timerLayer.visible = view === 'timer';
     reef.visible = false;
-    if (view === 'speed') {
+    if (isStaticView(view)) {
       stop();
-      if (api.active && !document.hidden) renderer.render(scene, camera);
+      renderStaticFrame();
       return;
     }
     if (view === 'timer') {
@@ -1310,5 +1320,16 @@
     api.active = false;
     stop();
     document.body.classList.remove('has-webgl-ocean');
+  });
+
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    api.active = true;
+    document.body.classList.add('has-webgl-ocean');
+    resize();
+    if (isStaticView(activeView)) {
+      renderStaticFrame();
+    } else {
+      start();
+    }
   });
 })();

@@ -37,6 +37,7 @@
 
   function switchView(view, updateHash = true) {
     if (!VIEW_LABELS[view]) view = 'tasks';
+    if (window.AbyssalTimePicker) window.AbyssalTimePicker.close();
     currentView = view;
     els.body.dataset.view = view;
     if (els.activeLabel) els.activeLabel.textContent = VIEW_LABELS[view];

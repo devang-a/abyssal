@@ -50,10 +50,10 @@
   let sortMode = 'priority';
   const listeners = new Set();
 
-  function notifyChange() {
+  function notifyChange(meta) {
     listeners.forEach((fn) => {
       try {
-        fn(tasks);
+        fn(tasks, meta);
       } catch (_) {
         // ignore listener errors
       }
@@ -188,9 +188,12 @@
   }
 
   function escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   const PRIO_RANK = { 'very-high': 0, high: 1, medium: 2, low: 3, none: 4 };
@@ -285,11 +288,13 @@
     return list;
   }
 
-  function render() {
+  function render(options) {
+    const isPeriodic = Boolean(options && options.periodic);
+    const changeMeta = isPeriodic ? { periodic: true } : undefined;
     updateStats();
     const visible = getFilteredTasks();
     if (!els.taskList) {
-      notifyChange();
+      notifyChange(changeMeta);
       return;
     }
     els.taskList.innerHTML = '';
@@ -311,7 +316,7 @@
           els.emptyDesc.textContent = 'Add your first task above.';
         }
       }
-      notifyChange();
+      notifyChange(changeMeta);
       return;
     }
 
@@ -375,7 +380,7 @@
     }
 
     els.taskList.appendChild(frag);
-    notifyChange();
+    notifyChange(changeMeta);
   }
 
   // Priority pills (optional legacy controls if present)
@@ -672,5 +677,5 @@
   render();
 
   // Refresh relative deadline labels every minute
-  setInterval(render, 60_000);
+  setInterval(() => render({ periodic: true }), 60_000);
 })();
